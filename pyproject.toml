@@ -27,7 +27,9 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pre-commit<4"]
+# `shfmt-py` provides the `shfmt` binary the mdformat-shfmt hook shells out to, so bash blocks in
+# Markdown format locally exactly as in CI (without it the hook silently skips them).
+dev = ["pre-commit<4", "shfmt-py==3.12.0.2"]
 # xlsxwriter writes the invented K-MIMIC-shaped workbooks the end-to-end test runs on.
 tests = ["pytest", "xlsxwriter"]
 

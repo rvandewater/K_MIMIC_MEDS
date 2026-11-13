@@ -16,7 +16,8 @@ so that the two outputs share code shapes wherever the source tables agree.
 ## Usage
 
 ```bash
-pip install git+https://github.com/rvandewater/K_MIMIC_MEDS  # or: uv sync, from a clone
+# or, from a clone: uv sync
+pip install git+https://github.com/rvandewater/K_MIMIC_MEDS
 meds-extract-run spec=K-MIMIC output_dir=/path/to/output \
 	do_download=false input_dir=/path/to/Synthetic-K-MIMIC
 ```
@@ -134,8 +135,10 @@ on the current MEDS stack. The main differences:
 ```bash
 uv sync --group dev --group tests
 uv run pre-commit install
-uv run pytest            # offline: config, pre-stage, and an end-to-end run on invented workbooks
-KMIMIC_RAW_DIR=/path/to/Synthetic-K-MIMIC uv run pytest -m real_data -s   # full release, aggregates only
+# Offline: config, pre-stage, and an end-to-end run on invented workbooks
+uv run pytest
+# The full release, aggregate output only
+KMIMIC_RAW_DIR=/path/to/Synthetic-K-MIMIC uv run pytest -m real_data -s
 ```
 
 K-MIMIC has no open demo, so CI runs the full pipeline, pre-stage included, on a small set of invented
