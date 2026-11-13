@@ -229,6 +229,19 @@ by event. The `real_data` test runs the ETL on a local copy of the release and a
 invariants only (MEDS schema validity, every subject present, every code described, no NaNs). It
 never prints row-level data, in keeping with the KHDP data use terms.
 
+[`tests/regression/full_summary_stats.json`](tests/regression/full_summary_stats.json) is the
+[meds_summary_stats](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) 0.0.4 fingerprint
+of a full-release build, with default settings (cells under 20 subjects suppressed, moments only). It
+holds no code strings or row-level values. The
+[MEDS website](https://medical-event-data-standard.github.io/datasets)'s Dataset statistics page reads
+it. To regenerate it after an ETL change:
+
+```bash
+meds-extract-run spec=K-MIMIC output_dir=$OUT do_download=false input_dir=$KMIMIC_RAW_DIR
+uvx --python 3.12 --from meds-summary-stats==0.0.4 \
+	extract_MEDS_summary_stats $OUT -o tests/regression/full_summary_stats.json
+```
+
 This repository was generated from the
 [ETL_MEDS_Template](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template) copier
 template; run `uvx copier update` (with a clean git tree) to pull in template improvements.

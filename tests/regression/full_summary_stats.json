@@ -1,0 +1,445 @@
+{
+  "code_metadata": {
+    "description_length": {
+      "mean": 47.9826,
+      "n": 288,
+      "quantiles": {
+        "p1": 2.0,
+        "p25": 13.0,
+        "p5": 3.0,
+        "p50": 26.5,
+        "p75": 79.0,
+        "p95": 150.25,
+        "p99": 168.13
+      },
+      "std": 42.966
+    },
+    "n_codes": 288,
+    "n_data_codes_missing_from_metadata": 0,
+    "n_metadata_codes_absent_from_data": 0,
+    "n_with_description": 288,
+    "n_with_parent_codes": 37,
+    "ontology": {
+      "by_vocabulary": {
+        "ICD10": {
+          "keys_digest": "sha256:d23636f9d925522ce7b6242527e2ca6895971d9c6c60cef9ed166f908111c9a8",
+          "n_child_codes": 18,
+          "n_distinct_keys": 16,
+          "n_measurements": 3091,
+          "n_subjects": 1319,
+          "recognized": true
+        },
+        "ICD9Proc": {
+          "keys_digest": "sha256:9962bd01408c199639a87a9950f641f76fed17f32640e45196adb501b9a405c1",
+          "n_child_codes": 19,
+          "n_distinct_keys": 19,
+          "n_measurements": 619,
+          "n_subjects": 441,
+          "recognized": true
+        }
+      },
+      "coverage": {
+        "frac_measurements_mapped": 0.00235862,
+        "frac_observed_codes_with_parents": 0.128472,
+        "n_measurements_mapped": 3710,
+        "n_measurements_unmapped": 1569243,
+        "n_observed_codes": 288,
+        "n_observed_codes_with_parents": 37,
+        "n_observed_codes_without_parents": 251
+      },
+      "n_codes_in_multiple_vocabularies": 0,
+      "n_codes_with_parents": 37,
+      "n_distinct_parents": 35,
+      "n_parent_links": 37,
+      "n_parents_without_vocabulary": 0,
+      "n_vocabularies": 2,
+      "n_vocabularies_recognized": 2,
+      "parents_per_code": {
+        "mean": 0.128472,
+        "n": 288,
+        "quantiles": {
+          "p1": 0.0,
+          "p25": 0.0,
+          "p5": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "std": 0.335197
+      },
+      "present": true,
+      "vocabularies_per_code": {
+        "mean": 0.128472,
+        "n": 288,
+        "quantiles": {
+          "p1": 0.0,
+          "p25": 0.0,
+          "p5": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "std": 0.335197
+      }
+    },
+    "present": true,
+    "vocabulary_digest": "sha256:87f53cdfd8c6f1b7672421aa12c20d178a56620c64f3b97f08ad3c08e6471d71"
+  },
+  "codes": {
+    "concentration": {
+      "frac_measurements_in_top_10": 0.214482,
+      "frac_measurements_in_top_100": 0.903523,
+      "frac_measurements_in_top_1000": 1.0,
+      "n_codes_covering_50pct": 24,
+      "n_codes_covering_90pct": 98,
+      "n_codes_covering_99pct": 180
+    },
+    "digests": {
+      "alphabetical": "sha256:87f53cdfd8c6f1b7672421aa12c20d178a56620c64f3b97f08ad3c08e6471d71",
+      "by_measurement_frequency": "sha256:1cfa6edf17fe03310de6ccc2fa4a04df45492bfd19ec3a012142f05c54983482",
+      "by_subject_frequency": "sha256:f7a3efa54c22ea3a1c7b5bc98c80eab4e0ccad7fb576b0b847649b35a686d545",
+      "numeric_moments": {
+        "digest": "sha256:e2320d6ccc3aeeee9fa15cc76b93ae89cb6f3ce041bcb25419ba927c15de2075",
+        "n_codes": 91
+      },
+      "thresholded": {
+        "100": {
+          "alphabetical": "sha256:21c2c67bb87c66cb3bd1103213344f7a0cd8e45888889e16b7dcd5ae560c51c5",
+          "by_measurement_frequency": "sha256:f54c6ce2a95a23bf636786143fa8c90f972ccb04238e6eb37427ce213fbc3d23",
+          "by_subject_frequency": "sha256:7d4e3d7c65c3ba964df4b493c69a00feaad55b18ec717798cb0af3ee380c7f2c",
+          "n_codes": 224
+        },
+        "1000": {
+          "alphabetical": "sha256:fa218c2917faeb97a50d0ba60e94d5d37875fb9170760a59c9ae21f6db27fccb",
+          "by_measurement_frequency": "sha256:a25fd4cdce78732ca380510e3f0cde2bdf296e3b4a84ea8f081d826e62856557",
+          "by_subject_frequency": "sha256:0e7d26cfca500e028a9b58478cd291d5e413094f72ee1995cb9cfe5abebab8d7",
+          "n_codes": 124
+        },
+        "20": {
+          "alphabetical": "sha256:343115654e3ec56bb7c13364404169c8f62f2f986cf41a9b502753a9d1719235",
+          "by_measurement_frequency": "sha256:a628304b79f0c2f4f282b3cbef6300d09f969bd02bbded748c4780bf25386ccb",
+          "by_subject_frequency": "sha256:18b9b187fbcba2eef14cf8ac824bab3b4b2bf686361a31ac3632b3051c8602a9",
+          "n_codes": 265
+        }
+      }
+    },
+    "n_codes_below_min_cell_size": 23,
+    "n_unique_codes": 288,
+    "occurrence": {
+      "n_measurements": {
+        "mean": 5461.64,
+        "n": 288,
+        "quantiles": {
+          "p1": 3.87,
+          "p25": 128.75,
+          "p5": 14.35,
+          "p50": 1802.5,
+          "p75": 2823.0,
+          "p95": 33734.0,
+          "p99": 33737.0
+        },
+        "std": 10132.1
+      },
+      "n_subjects": {
+        "mean": 711.99,
+        "n": 288,
+        "quantiles": {
+          "p1": 3.87,
+          "p25": 127.25,
+          "p5": 14.0,
+          "p50": 935.5,
+          "p75": 1117.0,
+          "p95": 1327.0,
+          "p99": 1328.0
+        },
+        "std": 491.774
+      }
+    }
+  },
+  "config": {
+    "code_metadata_only_digests": true,
+    "dataset_digest": "files",
+    "digest_subject_thresholds": [
+      20,
+      100,
+      1000
+    ],
+    "emit_ontology_keys": false,
+    "min_cell_size": 20,
+    "min_numeric_cell_size": 20,
+    "moment_digest_sig_digits": 6,
+    "numeric_detail": "moments",
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ]
+  },
+  "counts": {
+    "n_events": 548455,
+    "n_measurements": 1572953,
+    "n_static_measurements": 1328,
+    "n_subjects": 1328,
+    "n_subjects_with_birth": 1249,
+    "n_subjects_with_death": 88,
+    "n_subjects_with_static": 1328,
+    "n_unique_codes": 288,
+    "numeric": {
+      "mean": 99.0313,
+      "n_finite": 629633,
+      "n_infinite": 0,
+      "n_nan": 0,
+      "n_negative": 3093,
+      "n_present": 629633,
+      "n_zero": 1846,
+      "std": 559.302
+    },
+    "quality": {
+      "n_empty_code": 0,
+      "n_null_code": 0,
+      "n_null_subject_id": 0
+    }
+  },
+  "dataset": {
+    "code_modifier_columns": [
+      "unit"
+    ],
+    "created_at": "2026-11-13T04:25:55.028070+00:00",
+    "dataset_name": "K-MIMIC",
+    "dataset_version": "SYN-ICU:0.0.1.dev1+gd33c5d6d2.d20261113",
+    "description_uri": "https://khdp.net/database/data-search-detail/SYN-ICU",
+    "etl_name": "MEDS_transforms",
+    "etl_version": "0.7.1",
+    "meds_version": "0.4.1",
+    "other_extension_columns": [
+      "source_block",
+      "seq_num",
+      "ref_range_lower",
+      "ref_range_upper",
+      "emar_seq",
+      "infusion_rate_hr",
+      "infusion_rate_min"
+    ],
+    "present": true,
+    "raw_source_id_columns": [
+      "hadm_id",
+      "icustay_id",
+      "emar_id",
+      "transfer_id"
+    ],
+    "site_id_columns": [
+      "hospital_id"
+    ]
+  },
+  "dataset_digest": {
+    "by_file": {
+      "data/held_out/0.parquet": "sha256:c1137e775229e5c2e53a030b68210df1bdb61e7c66865c548ab5aa4a8a0c5e77",
+      "data/train/0.parquet": "sha256:5a3427b7ef50c665f288054dc525c9d5f5b8f1f27deec8454b5fc5aa96f4828c",
+      "data/train/1.parquet": "sha256:5d6d20f75ed0324f679754b9bfd2c91526feb33b8349144cd1d2a93976c2a905",
+      "data/tuning/0.parquet": "sha256:63ec2f3fabde733f7690d8326db90c949e7d0983fe0c167b7a80434d588ae00c",
+      "metadata/codes.parquet": "sha256:5c83ed9777c3093c9666a142b884a2736ff0adac367c4fd763f87dd63d9d6319",
+      "metadata/dataset.json": "sha256:d81ccc3e74659b2f5904f339f69a2ea1fa4de3574814fa2ed5ae2c1583c9705d",
+      "metadata/subject_splits.parquet": "sha256:5db1d73d75cfc2317187ebe6ad0c7a9095882c95d6fde49191ce6c009363fab9"
+    },
+    "code_metadata": "sha256:3eb582b9611e25aa376abd9a7cc5f3411c4740a90093b3298034e7846784fb77",
+    "combined": "sha256:bb5935670ca59befe42ed660acfbbcf5e0dfe9e9f33ca9b0ebde703d062f0c63",
+    "data": {
+      "digest": "sha256:5c52b0dbe3ef49c150f176eca62a00fe99b2c2fc48d271e87d51070661ed7631",
+      "n_files": 4
+    },
+    "dataset_metadata": "sha256:6040c8119c28e25bbf249559f15a8f9888b2faec9af136580aa4903d4f0213c4",
+    "method": "files",
+    "n_files": 7,
+    "subject_splits": "sha256:859fe9807a1fd85b9181c8d04f5d9e63670b59a951c750b825fcb74916283ef3"
+  },
+  "extracted_at": "2026-11-13T04:26:17.638486",
+  "layout": {
+    "code_metadata_columns": {
+      "code": "String",
+      "code_template": "String",
+      "description": "String",
+      "drug_itemid": "List(String)",
+      "edi_code": "List(String)",
+      "parent_codes": "List(String)"
+    },
+    "column_dtype_conflicts": {},
+    "column_presence": {
+      "code": 4,
+      "emar_id": 4,
+      "emar_seq": 4,
+      "hadm_id": 4,
+      "hospital_id": 4,
+      "icustay_id": 4,
+      "infusion_rate_hr": 4,
+      "infusion_rate_min": 4,
+      "numeric_value": 4,
+      "ref_range_lower": 4,
+      "ref_range_upper": 4,
+      "seq_num": 4,
+      "source_block": 4,
+      "subject_id": 4,
+      "text_value": 4,
+      "time": 4,
+      "transfer_id": 4,
+      "unit": 4
+    },
+    "data_columns": {
+      "code": "String",
+      "emar_id": "String",
+      "emar_seq": "Int32",
+      "hadm_id": "String",
+      "hospital_id": "String",
+      "icustay_id": "Int64",
+      "infusion_rate_hr": "Float32",
+      "infusion_rate_min": "Float32",
+      "numeric_value": "Float32",
+      "ref_range_lower": "Float32",
+      "ref_range_upper": "Float32",
+      "seq_num": "Int32",
+      "source_block": "String",
+      "subject_id": "Int64",
+      "text_value": "String",
+      "time": "Datetime(time_unit='us', time_zone=None)",
+      "transfer_id": "String",
+      "unit": "String"
+    },
+    "extra_data_columns": [
+      "emar_id",
+      "emar_seq",
+      "hadm_id",
+      "hospital_id",
+      "icustay_id",
+      "infusion_rate_hr",
+      "infusion_rate_min",
+      "ref_range_lower",
+      "ref_range_upper",
+      "seq_num",
+      "source_block",
+      "text_value",
+      "transfer_id",
+      "unit"
+    ],
+    "has_code_metadata": true,
+    "has_dataset_metadata": true,
+    "has_subject_splits": true,
+    "missing_core_columns": [],
+    "n_data_shards": 4,
+    "shard_names": [
+      "held_out/0",
+      "train/0",
+      "train/1",
+      "tuning/0"
+    ],
+    "shard_names_digest": "sha256:032cdb12ea0539c29b7226dd2e844417b2085e1019a358f09b0b10d44daa09be"
+  },
+  "meds_summary_stats_version": "0.0.4",
+  "per_subject": {
+    "measurements_per_day": {
+      "mean": 578.104,
+      "n": 1328,
+      "quantiles": {
+        "p1": 134.275,
+        "p25": 383.008,
+        "p5": 202.227,
+        "p50": 588.58,
+        "p75": 764.605,
+        "p95": 969.763,
+        "p99": 1082.83
+      },
+      "std": 240.948
+    },
+    "n_events": {
+      "mean": 412.993,
+      "n": 1328,
+      "quantiles": {
+        "p1": 223.54,
+        "p25": 346.0,
+        "p5": 269.0,
+        "p50": 425.0,
+        "p75": 474.0,
+        "p95": 543.0,
+        "p99": 580.73
+      },
+      "std": 85.3017
+    },
+    "n_measurements": {
+      "mean": 1184.45,
+      "n": 1328,
+      "quantiles": {
+        "p1": 610.62,
+        "p25": 977.0,
+        "p5": 731.35,
+        "p50": 1185.5,
+        "p75": 1377.25,
+        "p95": 1639.6,
+        "p99": 1803.19
+      },
+      "std": 275.352
+    },
+    "n_unique_codes": {
+      "mean": 154.407,
+      "n": 1328,
+      "quantiles": {
+        "p1": 105.0,
+        "p25": 142.0,
+        "p5": 120.0,
+        "p50": 157.0,
+        "p75": 169.25,
+        "p95": 181.0,
+        "p99": 187.0
+      },
+      "std": 19.1908
+    },
+    "span_days": {
+      "mean": 20342.1,
+      "n": 1328,
+      "quantiles": {
+        "p1": 1.41603,
+        "p25": 16513.6,
+        "p5": 4.12119,
+        "p50": 21386.2,
+        "p75": 26097.0,
+        "p95": 30840.4,
+        "p99": 32367.5
+      },
+      "std": 7871.31
+    }
+  },
+  "splits": {
+    "by_split": {
+      "held_out": {
+        "n_measurements": 158870,
+        "n_subjects": 133
+      },
+      "train": {
+        "n_measurements": 1248811,
+        "n_subjects": 1062
+      },
+      "tuning": {
+        "n_measurements": 165272,
+        "n_subjects": 133
+      }
+    },
+    "n_splits": 3,
+    "n_subjects_in_data_without_split": 0,
+    "n_subjects_in_splits_without_data": 0,
+    "present": true
+  },
+  "stats_schema_version": 2,
+  "time": {
+    "by_year": {
+      "<suppressed>": {
+        "n_measurements": 1571625,
+        "n_years": 959
+      }
+    },
+    "n_measurements_with_time": 1571625,
+    "n_years_observed": 959
+  }
+}
