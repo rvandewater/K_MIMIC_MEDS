@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=64", "setuptools-scm>=8.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "K-MIMIC-MEDS"
+dynamic = ["version"]
+authors = [
+  { name="Robin van de Water", email="r.p.vandewater@gmail.com" },
+]
+description = "An ETL to extract the (Synthetic) K-MIMIC Korean ICU dataset into the MEDS format."
+readme = "README.md"
+# Mirrors MEDS-Extract 0.8's own interpreter range; a looser floor/ceiling here would admit
+# interpreters it cannot be installed on.
+requires-python = ">=3.11.4,<3.14"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+# Capped explicitly below the next minor: MEDS-Extract 0.x minors are breaking (MESSY syntax, runner
+# CLI), so raise this deliberately when migrating. The `[download]` extra provides
+# `meds-extract-download`, which `meds-extract-run` spawns to stage the raw data.
+dependencies = [
+  "MEDS-extract[download]>=0.8.1,<0.9",
+  "fastexcel>=0.12",
+]
+
+[dependency-groups]
+dev = ["pre-commit<4"]
+# xlsxwriter writes the invented K-MIMIC-shaped workbooks the end-to-end test runs on.
+tests = ["pytest", "xlsxwriter"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
+
+# Registers this dataset with MEDS-Extract's generic runner: after `pip install`,
+# `meds-extract-run spec=K-MIMIC output_dir=...` runs the whole ETL, and the
+# output's provenance metadata is stamped with this package's version automatically.
+[project.entry-points."MEDS_extract.pipelines"]
+"K-MIMIC" = "K_MIMIC_MEDS.configs:event_configs.yaml"
+
+# Registers the xlsx -> parquet pre-stage that the MESSY file declares under `etl.pre_stages`.
+[project.entry-points."MEDS_transforms.stages"]
+kmimic_xlsx_to_parquet = "K_MIMIC_MEDS.kmimic_xlsx_to_parquet:main"
+
+[project.urls]
+Homepage = "https://github.com/rvandewater/K_MIMIC_MEDS"
+Issues = "https://github.com/rvandewater/K_MIMIC_MEDS/issues"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-m", "not real_data"]
+markers = [
+  "real_data: runs the ETL on a local copy of the real release (set KMIMIC_RAW_DIR); aggregate output only",
+]

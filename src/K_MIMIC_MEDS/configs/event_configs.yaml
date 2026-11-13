@@ -1,0 +1,400 @@
+# The MESSY (MEDS-Extract Specification Syntax YAML) file for K-MIMIC (Synthetic SYN-ICU release).
+#
+# This one file is the ETL: `sources:` says where the raw data lives, `etl:` supplies the run knobs
+# (including the xlsx pre-stage), and every other top-level key is a raw table whose events are
+# extracted from it. It is registered with `meds-extract-run` as `K-MIMIC` (see pyproject.toml):
+#
+#     meds-extract-run spec=K-MIMIC output_dir=$MEDS_OUTPUT_DIR do_download=false input_dir=$KMIMIC_RAW_DIR
+#
+# Conventions, kept aligned with MIMIC-IV-MEDS (github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS)
+# so that the two outputs share code shapes wherever the source tables agree:
+#
+# - Every raw cell arrives as a string (see `kmimic_xlsx_to_parquet`), so every non-string field is
+#   cast explicitly here. Timestamps are ISO-8601 with a `T` separator and parsed strictly, so a
+#   format change in a future release fails loudly instead of silently dropping events.
+# - Numeric values use the lenient `::?float` cast (null on failure); free-text values go to
+#   `text_value`.
+# - Null components of composite codes are coalesced to 'UNK' (`??`) where dropping the row would
+#   lose a real event (an admission, an ICU stay); demographic codes are left bare, so a missing
+#   demographic produces no event rather than an `INSURANCE//UNK` code.
+# - The subject id column is literally `subject_id`, which MEDS-Extract reads and casts to Int64 by
+#   default, so no `_defaults.subject_id` block is needed.
+# - `hadm_id` (a 30-character hex string in this release) is kept as a string extension column;
+#   `stay_id` is an integer and is emitted as `icustay_id`, as in MIMIC-IV-MEDS.
+
+etl:
+  dataset_name: K-MIMIC
+  description_uri: https://khdp.net/database/data-search-detail/SYN-ICU
+  # 1,328 subjects in the synthetic release; one shard per 1,000 subjects.
+  n_subjects_per_shard: 1000
+  raw_source_id_columns: [hadm_id, icustay_id, emar_id, transfer_id]
+  code_modifier_columns: [unit]
+  site_id_columns: [hospital_id]
+  # K-MIMIC ships one .xlsx workbook per table, which MEDS-Extract cannot read; this stage
+  # (registered by this package) stages each workbook as `<prefix>.parquet` first.
+  pre_stages:
+    - kmimic_xlsx_to_parquet
+
+# ---------------------------------------------------------------------------------------------------
+# Core: patients, admissions, transfers
+# ---------------------------------------------------------------------------------------------------
+
+syn_patients:
+  _table:
+    cols:
+      year_of_birth: "($anchor_year::int64 - $anchor_age::int64)::str"
+    joins:
+      # Earliest in-hospital death time per subject (aggregated join; min over fixed-width ISO strings
+      # is chronological). K-MIMIC records `dod` as a date and `deathtime` to the second.
+      syn_admissions:
+        key: subject_id
+        cols: { deathtime: min }
+  gender:
+    code: f"GENDER//{$sex}"
+    time: null
+    _metadata:
+      _self:
+        description: >-
+          f"Sex of the patient: {$sex} (syn_patients.sex)"
+  dob:
+    code: MEDS_BIRTH
+    # Year only: anchor_year - anchor_age, in the shifted calendar. In this release anchor_year is
+    # the calendar year of the (single) admission. Subjects without an anchor_age get no birth event.
+    time: "$year_of_birth::year"
+    _metadata:
+      _self:
+        description: >-
+          'Birth (MEDS standard code). K-MIMIC gives the year only: syn_patients.anchor_year minus
+          anchor_age, in the shifted calendar'
+  death:
+    code: MEDS_DEATH
+    # The precise in-hospital `deathtime` (joined above) takes precedence over the date-only `dod`.
+    time: coalesce($deathtime::?"%Y-%m-%dT%H:%M:%S", $dod::?"%Y-%m-%dT%H:%M:%S")
+    _metadata:
+      _self:
+        description: >-
+          'Death (MEDS standard code). Time is the in-hospital death time (syn_admissions.deathtime)
+          where recorded, else the date of death (syn_patients.dod)'
+
+syn_admissions:
+  ed_registration:
+    code: ED_REGISTRATION
+    time: '$edregtime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: "'Registration in the emergency department (syn_admissions.edregtime)'"
+  ed_out:
+    code: ED_OUT
+    time: '$edouttime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: "'Discharge from the emergency department (syn_admissions.edouttime)'"
+  admission:
+    # `admission_location` is empty throughout the synthetic release (so it renders 'UNK'); it is
+    # kept so the code shape matches MIMIC-IV-MEDS and a release that fills it.
+    code: f"HOSPITAL_ADMISSION//{$admission_type ?? 'UNK'}//{$admission_location ?? 'UNK'}"
+    time: '$admittime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    hospital_id: $hospital_id
+    _metadata:
+      _self:
+        description: >-
+          f"Hospital admission; admission type {$admission_type ?? 'UNK'} (syn_admissions.admission_type);
+          location before arriving at the hospital: {$admission_location ?? 'UNK'} (admission_location)"
+  insurance:
+    code: f"INSURANCE//{$insurance}"
+    time: '$admittime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Insurance recorded for the hospital admission: {$insurance} (syn_admissions.insurance)"
+  language:
+    code: f"LANGUAGE//{$language}"
+    time: '$admittime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Language recorded for the hospital admission: {$language} (syn_admissions.language)"
+  marital_status:
+    code: f"MARITAL_STATUS//{$marital_status}"
+    time: '$admittime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Marital status recorded for the hospital admission: {$marital_status} (syn_admissions.marital_status)"
+  # K-MIMIC's `ethnicity` is MIMIC-IV's `race` column (empty in the synthetic release).
+  ethnicity:
+    code: f"RACE//{$ethnicity}"
+    time: '$admittime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Race/ethnicity recorded for the hospital admission: {$ethnicity} (syn_admissions.ethnicity)"
+  # K-MIMIC-specific: Korean vs. foreign nationality.
+  nationality:
+    code: f"NATIONALITY//{$nationality}"
+    time: '$admittime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Nationality recorded for the hospital admission: {$nationality} (syn_admissions.nationality)"
+  discharge:
+    code: f"HOSPITAL_DISCHARGE//{$discharge_location ?? 'UNK'}"
+    time: '$dischtime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Hospital discharge; disposition after leaving the hospital: {$discharge_location ?? 'UNK'}
+          (syn_admissions.discharge_location)"
+  # The death event is emitted from syn_patients, which joins `deathtime` in.
+
+syn_transfers:
+  transfer:
+    code: f"TRANSFER_TO//{$eventtype}//{$careunit ?? 'UNK'}"
+    time: '$intime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    transfer_id: $transfer_id
+    _metadata:
+      _self:
+        description: >-
+          f"Transfer event: {$eventtype} (syn_transfers.eventtype); care unit: {$careunit ?? 'UNK'}
+          (syn_transfers.careunit)"
+
+# ---------------------------------------------------------------------------------------------------
+# Hospital: diagnoses, procedures, labs, medications
+# ---------------------------------------------------------------------------------------------------
+
+syn_diagnoses_icd:
+  # Diagnoses carry no time of their own. They are placed at hospital discharge, when billing codes
+  # are assigned (as in MIMIC-IV-MEDS), rather than as static codes, which would leak the
+  # admission's diagnoses into every earlier prediction time.
+  _table:
+    joins:
+      syn_admissions:
+        key: hadm_id
+        cols: [dischtime]
+  diagnosis:
+    # `icd_version` names the vocabulary itself (KCD, the Korean Classification of Diseases, an
+    # ICD-10 derivative), so it is a code component in place of MIMIC's `ICD//<version>`.
+    code: f"DIAGNOSIS//{$icd_version}//{$icd_code}"
+    time: '$dischtime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    seq_num: $seq_num::int
+    _metadata:
+      _self:
+        description: >-
+          f"Diagnosis {$icd_code} ({$icd_version}, syn_diagnoses_icd) recorded for the hospital admission"
+        # KCD keeps WHO ICD-10's three-character categories, so the category is a safe parent in the
+        # OMOP `ICD10` vocabulary. Finer KCD codes add Korean extensions and are not mapped.
+        parent_codes: 'f"ICD10/{$icd_code[0:3]}" if $icd_version[0:3] == "KCD"'
+
+syn_procedures_icd:
+  _table:
+    cols:
+      # ICD-9-CM procedure codes have a two-digit category (00-99), but the workbook stores the dotted
+      # codes as Excel numbers, which drops a leading zero (03.31 arrives as 3.31). Restore it. A lost
+      # trailing zero (96.70 -> 96.7) cannot be told apart from a valid shorter code and is left as is.
+      code_value: "f'0{$icd_code}' if /^[0-9]\\.[0-9]+$/ in $icd_code else $icd_code"
+    joins:
+      syn_admissions:
+        key: hadm_id
+        cols: [dischtime]
+  procedure:
+    # `chartdate` is a date (always midnight) inside the admission; as with diagnoses, the code is
+    # placed at discharge (MIMIC-IV-MEDS convention) so a date-only time cannot leak into the day.
+    code: f"PROCEDURE//{$icd_version}//{$code_value}"
+    time: '$dischtime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    seq_num: $seq_num::int
+    _metadata:
+      _self:
+        description: >-
+          f"Procedure {$code_value} ({$icd_version}, syn_procedures_icd) recorded for the hospital admission"
+        # The release labels every row ICD9CM, but only the dotted codes are ICD-9-CM procedure codes
+        # (OMOP `ICD9Proc`, dotted); the undotted, letter-first codes are not, and get no parent.
+        parent_codes: 'f"ICD9Proc/{$code_value}" if /^[0-9]{2}\.[0-9]{1,2}$/ in $code_value'
+
+syn_labevents:
+  _table:
+    cols:
+      # The reference ranges hold the literal string 'nan' where a test has none; a bare float cast
+      # would turn it into NaN rather than null, so only plain numbers are cast.
+      ref_lower_is_number: '/^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?$/ in ($ref_range_lower ?? "")'
+      ref_upper_is_number: '/^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?$/ in ($ref_range_upper ?? "")'
+      value_is_number: '/^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?$/ in ($valuenum ?? "")'
+  lab_specimen_collected:
+    code: f"LAB//SPECIMEN_COLLECTED//{$itemid}"
+    time: '$charttime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    _metadata:
+      syn_d_labitems:
+        itemid: $itemid
+        description: $label
+        edi_code: $edi_code
+  lab_result:
+    # Results are timed at `storetime` (when the value became available), as in MIMIC-IV-MEDS.
+    code: f"LAB//RESULT//{$itemid}//{$valueuom ?? 'UNK'}"
+    time: '$storetime::"%Y-%m-%dT%H:%M:%S"'
+    numeric_value: "$valuenum::?float if $value_is_number"
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    ref_range_lower: "$ref_range_lower::?float if $ref_lower_is_number"
+    ref_range_upper: "$ref_range_upper::?float if $ref_upper_is_number"
+    _metadata:
+      # `d_labitems` covers every labevents itemid. `itemid` alone is the join key (a partial match on
+      # the code's components), so the description reaches every unit the item was charted in.
+      syn_d_labitems:
+        itemid: $itemid
+        description: $label
+        edi_code: $edi_code
+
+syn_emar:
+  _table:
+    joins:
+      # One emar_detail row per emar_id (1:1 in this release), carrying the infusion rates.
+      syn_emar_detail:
+        key: emar_id
+        cols: [infusion_rate_hr, infusion_rate_min]
+  medication:
+    code: f"MEDICATION//{$medication ?? 'UNK'}//{$event_txt ?? 'UNK'}"
+    time: '$charttime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    emar_id: $emar_id
+    emar_seq: $emar_seq::int
+    infusion_rate_hr: $infusion_rate_hr::?float
+    infusion_rate_min: $infusion_rate_min::?float
+    _metadata:
+      _self:
+        description: >-
+          f"Medication administration recorded in the eMAR: {$medication ?? 'UNK'} (syn_emar.medication);
+          administration event: {$event_txt ?? 'UNK'} (syn_emar.event_txt)"
+        # The drug's K-MIMIC item id (one per medication in this release); not in syn_d_items.
+        drug_itemid: $itemid
+
+# ---------------------------------------------------------------------------------------------------
+# ICU: stays, chart/input/output/procedure events
+# ---------------------------------------------------------------------------------------------------
+
+syn_icustays:
+  icu_admission:
+    code: f"ICU_ADMISSION//{$first_careunit ?? 'UNK'}"
+    time: '$intime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    _metadata:
+      _self:
+        description: >-
+          f"Start of an ICU stay; first ICU care unit: {$first_careunit ?? 'UNK'} (syn_icustays.first_careunit)"
+  icu_discharge:
+    code: f"ICU_DISCHARGE//{$last_careunit ?? 'UNK'}"
+    time: '$outtime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    _metadata:
+      _self:
+        description: >-
+          f"End of an ICU stay; last ICU care unit: {$last_careunit ?? 'UNK'} (syn_icustays.last_careunit)"
+
+syn_chartevents:
+  _table:
+    cols:
+      # One chart item records categorical text in `valuenum`; it goes to text_value only.
+      value_is_number: '/^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?$/ in ($valuenum ?? "")'
+  event:
+    # ICU_CHART, not MIMIC-IV-MEDS's historical LAB prefix (MIMIC_IV_MEDS#64 makes the same change).
+    code: f"ICU_CHART//{$itemid}//{$valueuom ?? 'UNK'}"
+    time: '$charttime::"%Y-%m-%dT%H:%M:%S"'
+    numeric_value: "$valuenum::?float if $value_is_number"
+    text_value: "$value if not $value_is_number"
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    _metadata:
+      # `syn_d_items` covers every chartevents itemid; partial match on `itemid` (see labevents).
+      syn_d_items:
+        itemid: $itemid
+        description: $label
+
+syn_procedureevents:
+  start:
+    code: f"PROCEDURE//START//{$itemid}"
+    time: '$starttime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    _metadata:
+      syn_d_items:
+        itemid: $itemid
+        description: $label
+  end:
+    code: f"PROCEDURE//END//{$itemid}"
+    time: '$endtime::"%Y-%m-%dT%H:%M:%S"'
+    hadm_id: $hadm_id
+    icustay_id: $stay_id::int64
+    _metadata:
+      syn_d_items:
+        itemid: $itemid
+        description: $label
+
+syn_inputevents:
+  input_start:
+    # `rate`/`rateuom` are empty in the synthetic release; kept for a release that fills them.
+    code: f"INFUSION_START//{$itemid}"
+    time: '$starttime::"%Y-%m-%dT%H:%M:%S"'
+    numeric_value: $rate::?float
+    unit: $rateuom
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id::int64
+    _metadata:
+      syn_d_items:
+        itemid: $itemid
+        description: $label
+  input_end:
+    code: f"INFUSION_END//{$itemid}"
+    time: '$endtime::"%Y-%m-%dT%H:%M:%S"'
+    numeric_value: $amount::?float
+    unit: $amountuom
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id::int64
+    _metadata:
+      syn_d_items:
+        itemid: $itemid
+        description: $label
+  subject_weight:
+    code: "'SUBJECT_WEIGHT_AT_INFUSION//KG'"
+    time: '$starttime::"%Y-%m-%dT%H:%M:%S"'
+    numeric_value: $patientweight::?float
+    _metadata:
+      _self:
+        description: "'Patient weight in kilograms, recorded with an ICU infusion (syn_inputevents.patientweight)'"
+
+syn_outputevents:
+  output:
+    code: f"SUBJECT_FLUID_OUTPUT//{$itemid}//{$valueuom ?? 'UNK'}"
+    time: '$charttime::"%Y-%m-%dT%H:%M:%S"'
+    numeric_value: $value::?float
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id::int64
+    _metadata:
+      syn_d_items:
+        itemid: $itemid
+        description: $label
+
+# Where the raw data lives. Synthetic K-MIMIC is distributed by KHDP (https://khdp.net) after
+# registration and approval; there is no download API, so the release is read from a local copy.
+# Either point `input_dir=` at it with `do_download=false` (recommended: no copy is made), or set
+# KMIMIC_RAW_DIR and let `meds-extract-download` copy the workbooks into the run's download dir.
+sources:
+  dataset_version: "SYN-ICU"
+  dataset:
+    - type: fsspec
+      root: ${oc.env:KMIMIC_RAW_DIR}
+      include: ["*.xlsx"]
