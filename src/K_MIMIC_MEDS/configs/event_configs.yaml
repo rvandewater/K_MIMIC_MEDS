@@ -19,6 +19,10 @@
 #   demographic produces no event rather than an `INSURANCE//UNK` code.
 # - The subject id column is literally `subject_id`, which MEDS-Extract reads and casts to Int64 by
 #   default, so no `_defaults.subject_id` block is needed.
+# - Data quality: the SYN-ICU release has events after hospital discharge (11-19% of bedside/lab events),
+#   events after death, and 26 admissions flagged as hospital deaths without a death time. This spec
+#   extracts the source AS RECORDED and filters nothing; see "Data quality of the synthetic release" in
+#   the README before building tasks on the output.
 # - `hadm_id` (a 30-character hex string in this release) is kept as a string extension column;
 #   `stay_id` is an integer and is emitted as `icustay_id`, as in MIMIC-IV-MEDS.
 

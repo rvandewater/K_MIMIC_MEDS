@@ -13,6 +13,16 @@ An ETL that converts the **Synthetic K-MIMIC (SYN-ICU)** Korean ICU dataset, pub
 conventions follow [MIMIC-IV-MEDS](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS),
 so that the two outputs share code shapes wherever the source tables agree.
 
+> \[!WARNING\]
+> The synthetic release has timing inconsistencies that this ETL keeps as recorded:
+>
+> - 11–19% of chart, lab, medication, fluid and procedure events fall after hospital discharge.
+> - Every deceased subject has events after death.
+> - 26 admissions are flagged as in-hospital deaths but have no death time.
+>
+> Read [Data quality of the synthetic release](#data-quality-of-the-synthetic-release) before
+> building tasks on the output.
+
 ## Usage
 
 ```bash
@@ -99,19 +109,91 @@ in this release) and, for ICU-linked tables, `icustay_id`.
   discharge events), `procedureevents.value`, `storetime` of chart, input and output events, and the
   `itemid` columns of the two ICD tables (they do not resolve in either dictionary).
 
-### Known properties of the synthetic release
+## Data quality of the synthetic release
 
-These were measured on the SYN-ICU release (aggregate counts only). The ETL reproduces the source
-faithfully and does **not** filter them, so decide how to handle them when defining tasks:
+The ETL reproduces the SYN-ICU release **as recorded and does not drop any event**. The release has
+timing inconsistencies that matter for any task built on it. Decide how to handle them before
+defining tasks, and record that choice with your results. The figures below were measured on the
+SYN-ICU release with aggregate-only scripts.
 
-- **Events outside their stay.** 15–22% of chart, input, output, procedure, lab and eMAR events fall
-  after the admission's hospital discharge, and 31% of ICU events fall after the ICU stay's
-  discharge. All 88 subjects who die have events after their death (about 7% of their events).
-- **Mortality flags disagree with death times.** `hospital_expire_flag` is 1 for 114 admissions, but
-  only 88 have a `deathtime` (and a `dod`). `MEDS_DEATH` follows the recorded times.
-- **One admission and one ICU stay per subject** (1,328 subjects), and `anchor_year` equals the
-  admission year, so birth years are `admission year - anchor_age`. 79 subjects have no `anchor_age`
-  and therefore no `MEDS_BIRTH` event.
+### 1. Many events fall after hospital discharge
+
+Every subject has exactly one admission. A large share of bedside and laboratory events are
+timestamped after that admission's `dischtime`. For the late events, the median delay is about
+6 hours and the maximum about 26 hours.
+
+| Source table (time column)          | Events after hospital discharge |
+| ----------------------------------- | ------------------------------- |
+| `syn_chartevents` (`charttime`)     | 15.5%                           |
+| `syn_labevents` (`charttime`)       | 10.7%                           |
+| `syn_emar` (`charttime`)            | 14.7%                           |
+| `syn_outputevents` (`charttime`)    | 16.1%                           |
+| `syn_inputevents` (`starttime`)     | 19.1%                           |
+| `syn_procedureevents` (`starttime`) | 18.6%                           |
+
+- **ICU stays:** 31% of ICU events (chart, input, output, procedure) fall after the ICU stay's
+  `outtime`.
+- **Not affected:** admissions, ICU stays, transfers, diagnoses and ICD procedures all lie within the
+  admission. No event falls before the admission.
+
+### 2. Events after death
+
+All 88 subjects who die have events after their `MEDS_DEATH`: 8,842 of their 123,676 timed events
+(7.1%). Death itself always falls before the hospital discharge time.
+
+### 3. Mortality flags disagree with death times
+
+- **The flags:** `hospital_expire_flag` is 1 for 114 admissions, but only 88 of them have a
+  `deathtime` (and `dod`). `icu_expire_flag` is 1 for exactly those 88.
+- **Unrecorded deaths:** the other 26 flagged admissions have no recorded death time. The ETL emits
+  `MEDS_DEATH` only from recorded times and does not extract the flags, so these 26 subjects look
+  alive in the MEDS output (they end with `HOSPITAL_DISCHARGE//<location>`). No admission has a
+  death time without the flag.
+
+### What this means for tasks
+
+- **Leakage and label noise:**
+
+  - Windows anchored on discharge or death, such as "discharge or death in the gap window", can see
+    events after the boundary.
+  - Features computed over the whole stay include post-discharge measurements.
+  - Mortality labels miss the 26 flagged deaths that have no time.
+
+- **Our choice:** this package keeps the source as is, so that you can decide and so that the output
+  matches the release. To drop out-of-admission events after the ETL, keep each subject's events up
+  to their hospital discharge (static events have no time and are kept):
+
+  ```python
+  import polars as pl
+
+  data = pl.read_parquet("MEDS_cohort/data/**/*.parquet")
+  discharge = (
+      data.filter(pl.col("code").str.starts_with("HOSPITAL_DISCHARGE//"))
+      .group_by("subject_id")
+      .agg(pl.col("time").max().alias("discharge_time"))
+  )
+  filtered = (
+      data.join(discharge, on="subject_id", how="left")
+      .filter(
+          pl.col("time").is_null()  # static events
+          | pl.col("discharge_time").is_null()  # subjects without a discharge event
+          | (pl.col("time") <= pl.col("discharge_time"))
+      )
+      .drop("discharge_time")
+  )
+  ```
+
+  Truncating at `MEDS_DEATH` (or ICU `outtime` for ICU-scoped tasks) works the same way. Write the
+  result back sorted by `subject_id` and `time`, one file per original shard.
+
+### Other properties (not errors)
+
+- **Transfers before admission:** 562 transfers (28%) start before the hospital admission. All of
+  them are ED transfers starting exactly at the admission's `edregtime`, so they are the emergency
+  department stay preceding admission, as in MIMIC-IV.
+- **One admission and one ICU stay per subject** (1,328 subjects).
+- **Birth year:** `anchor_year` equals the admission year, so birth years are
+  `admission year - anchor_age`. The 79 subjects without an `anchor_age` have no `MEDS_BIRTH` event.
 
 ## Relationship to K-MIMIC-MEDS
 
