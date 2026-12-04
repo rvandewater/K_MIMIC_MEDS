@@ -1,15 +1,15 @@
 """The ``kmimic_xlsx_to_parquet`` pre-stage: stage K-MIMIC's ``.xlsx`` tables as parquet.
 
-K-MIMIC is distributed as one Excel workbook per table (``syn_patients.xlsx``, ...). MEDS-Extract reads
-csv and parquet sources only, so this MEDS-Transforms stage, declared under ``etl.pre_stages`` in the
-MESSY file, converts every workbook in the raw input directory into ``<prefix>.parquet`` in its own
-output directory. ``convert_to_parquet`` and ``extract_code_metadata`` look there first for each
-source prefix (MEDS-Extract's ``input_overlay_dirs``), so the event-conversion config reads the
-workbooks under their own names. The raw tree is never modified.
+K-MIMIC is distributed as one Excel workbook per table (``syn_patients.xlsx``, ...). MEDS-Extract reads csv
+and parquet sources only, so this MEDS-Transforms stage, declared under ``etl.pre_stages`` in the MESSY file,
+converts every workbook in the raw input directory into ``<prefix>.parquet`` in its own output directory.
+``convert_to_parquet`` and ``extract_code_metadata`` look there first for each source prefix (MEDS-Extract's
+``input_overlay_dirs``), so the event-conversion config reads the workbooks under their own names. The raw
+tree is never modified.
 
-The conversion is deliberately lossless and type-free: every cell is read as a string, exactly as a
-csv source would be, and all parsing (timestamps, numbers, ids) happens in the MESSY file, where it
-is visible and versioned with the rest of the ETL. Empty cells become nulls.
+The conversion is deliberately lossless and type-free: every cell is read as a string, exactly as a csv source
+would be, and all parsing (timestamps, numbers, ids) happens in the MESSY file, where it is visible and
+versioned with the rest of the ETL. Empty cells become nulls.
 """
 
 from __future__ import annotations

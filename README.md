@@ -8,12 +8,12 @@
 An ETL that converts the **Synthetic K-MIMIC (SYN-ICU)** Korean ICU dataset, published by the
 [Korea Health Data Platform (KHDP)](https://khdp.net/database/data-search-detail/SYN-ICU), into the
 [MEDS](https://medical-event-data-standard.github.io/) format. It is built on
-[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) 0.8 and generated from the
+[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) 0.9 and generated from the
 [ETL_MEDS_Template](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template); its code
 conventions follow [MIMIC-IV-MEDS](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS),
 so that the two outputs share code shapes wherever the source tables agree.
 
-> \[!WARNING\]
+> [!WARNING]
 > The synthetic release has timing inconsistencies that this ETL keeps as recorded:
 >
 > - 11–19% of chart, lab, medication, fluid and procedure events fall after hospital discharge.
@@ -26,8 +26,8 @@ so that the two outputs share code shapes wherever the source tables agree.
 ## Usage
 
 ```bash
-# or, from a clone: uv sync
-pip install git+https://github.com/rvandewater/K_MIMIC_MEDS
+pip install K-MIMIC-MEDS
+# or the development version: pip install git+https://github.com/rvandewater/K_MIMIC_MEDS
 meds-extract-run spec=K-MIMIC output_dir=/path/to/output \
 	do_download=false input_dir=/path/to/Synthetic-K-MIMIC
 ```
@@ -38,7 +38,8 @@ meds-extract-run spec=K-MIMIC output_dir=/path/to/output \
 The output directory contains the MEDS cohort (`data/` and `metadata/`), with the dataset name and
 version stamped in `metadata/dataset.json` (`dataset_version` is `SYN-ICU:<this package's version>`).
 Run-internal artifacts land under `output_dir/.meds_extract_run/` and the per-stage directories; pass
-`do_cleanup_intermediates=true` to delete those after a successful run.
+`"overrides=['cleanup_intermediates=true']"` to delete the per-stage directories after a successful
+run (re-running the same command afterwards still exits immediately).
 
 ### Data access
 
@@ -202,7 +203,7 @@ the first MEDS conversion of this dataset. It is a standalone pandas pipeline th
 validation notebooks, label extraction and benchmark experiments. This package covers only the ETL,
 on the current MEDS stack. The main differences:
 
-- It runs on MEDS-Extract 0.8 / MEDS 0.4 as a registered, config-only spec (one `meds-extract-run`
+- It runs on MEDS-Extract 0.9 / MEDS 0.4 as a registered, config-only spec (one `meds-extract-run`
   command, provenance in `dataset.json`, MEDS schema-valid output) rather than custom conversion code.
 - Diagnoses are placed at discharge instead of being static codes (which leak future information),
   and lab results at `storetime`.
@@ -245,3 +246,30 @@ uvx --python 3.12 --from meds-summary-stats==0.0.4 \
 This repository was generated from the
 [ETL_MEDS_Template](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template) copier
 template; run `uvx copier update` (with a clean git tree) to pull in template improvements.
+
+## Releasing to PyPI
+
+Releases are published by [`python-build.yaml`](.github/workflows/python-build.yaml) with PyPI
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), so no API token is stored anywhere.
+The version comes from the git tag (setuptools-scm).
+
+One-time setup:
+
+1. On PyPI, open [Publishing](https://pypi.org/manage/account/publishing/), add a pending GitHub
+   publisher, and enter project name `K-MIMIC-MEDS`, owner `rvandewater`, repository
+   `K_MIMIC_MEDS`, workflow `python-build.yaml` and environment `pypi`. The first publish then
+   creates the project.
+2. On GitHub, create the `pypi` environment under *Settings → Environments* (optionally with yourself
+   as required reviewer, so every release waits for a click).
+
+Each release:
+
+```bash
+# Check the build locally first
+uv build && uvx twine check --strict dist/*
+git tag -a 0.1.0 -m "K-MIMIC-MEDS 0.1.0"
+git push origin 0.1.0
+```
+
+The tag push builds the sdist and wheel, uploads them to PyPI, and creates a GitHub release with
+Sigstore signatures. Pushes without a tag only build.
