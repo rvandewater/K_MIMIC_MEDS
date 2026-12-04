@@ -3,9 +3,9 @@
 ``test_e2e_fixture`` runs the whole pipeline (pre-stage included) on the invented workbooks from
 ``conftest.py`` and checks the MEDS output event by event; it needs no data access and runs in CI.
 
-``test_e2e_real_data`` runs it on a local copy of the real release when ``KMIMIC_RAW_DIR`` points at
-one (``pytest -m real_data``). Synthetic K-MIMIC is distributed under a KHDP data use agreement, so
-that test asserts and reports aggregates only and never prints row-level values.
+``test_e2e_real_data`` runs it on a local copy of the real release when ``KMIMIC_RAW_DIR`` points at one
+(``pytest -m real_data``). Synthetic K-MIMIC is distributed under a KHDP data use agreement, so that test
+asserts and reports aggregates only and never prints row-level values.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from meds import (
 )
 
 
-def run_etl(raw_dir: Path, output_dir: Path) -> None:
+def run_etl(raw_dir: Path, output_dir: Path, *extra_args: str) -> None:
     result = subprocess.run(
         [
             "meds-extract-run",
@@ -35,6 +35,7 @@ def run_etl(raw_dir: Path, output_dir: Path) -> None:
             f"output_dir={output_dir}",
             "do_download=false",
             f"input_dir={raw_dir}",
+            *extra_args,
         ],
         capture_output=True,
         text=True,
@@ -164,6 +165,20 @@ def test_fixture_subject_3_missing_fields(fixture_cohort):
 
 
 REAL_DIR = os.environ.get("KMIMIC_RAW_DIR")
+
+
+def test_fixture_cleanup_intermediates(raw_dir, tmp_path):
+    """The cleanup override documented in the README leaves only the cohort, and a re-run is a no-op."""
+    output_dir = tmp_path / "MEDS_cohort"
+    cleanup = "overrides=['cleanup_intermediates=true']"
+    run_etl(raw_dir, output_dir, cleanup)
+    check_meds_layout(output_dir)
+    visible = sorted(p.name for p in output_dir.iterdir() if not p.name.startswith("."))
+    assert visible == ["data", "metadata"]
+
+    data_mtimes = {fp: fp.stat().st_mtime_ns for fp in (output_dir / "data").rglob("*.parquet")}
+    run_etl(raw_dir, output_dir, cleanup)
+    assert {fp: fp.stat().st_mtime_ns for fp in (output_dir / "data").rglob("*.parquet")} == data_mtimes
 
 
 @pytest.mark.real_data
