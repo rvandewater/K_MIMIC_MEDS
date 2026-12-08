@@ -1,10 +1,9 @@
 """Shared fixtures: a tiny, entirely invented K-MIMIC-shaped release written as .xlsx workbooks.
 
-K-MIMIC has no open demo, so CI runs the full ETL against this fixture instead. Every value below is
-made up for the test; only the table and column names follow the Synthetic K-MIMIC (SYN-ICU) release.
-Cells are written with their Python types (str -> text cell, int/float -> number cell, None -> empty),
-which exercises the same mix the real workbooks contain (timestamps stored as text, codes stored as
-numbers, and so on).
+K-MIMIC has no open demo, so CI runs the full ETL against this fixture instead. Every value below is made up
+for the test; only the table and column names follow the Synthetic K-MIMIC (SYN-ICU) release. Cells are
+written with their Python types (str -> text cell, int/float -> number cell, None -> empty), which exercises
+the same mix the real workbooks contain (timestamps stored as text, codes stored as numbers, and so on).
 """
 
 from __future__ import annotations
