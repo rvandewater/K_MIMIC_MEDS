@@ -1,14 +1,35 @@
 cff-version: 1.2.0
 title: "K-MIMIC-MEDS"
 message: >-
-  If you use this software, please cite it using the metadata from this file.
+  If you use this software, please cite it using the metadata from this file, and cite the
+  dataset it processes as listed under references.
 type: software
 authors:
-  - name: "Robin van de Water"
+  - family-names: "van de Water"
+    given-names: "Robin"
+    orcid: "https://orcid.org/0000-0002-2895-4872"
     email: "r.p.vandewater@gmail.com"
 repository-code: "https://github.com/rvandewater/K_MIMIC_MEDS"
-abstract: >
-  An ETL to extract the Synthetic K-MIMIC (SYN-ICU) Korean ICU dataset into the MEDS format. Built on
-  MEDS-Extract; the package registers a MESSY configuration file that maps the raw K-MIMIC tables to
-  MEDS events, plus a pre-stage that stages the release's Excel workbooks as parquet.
+url: "https://github.com/rvandewater/K_MIMIC_MEDS"
+abstract: >-
+  An ETL to extract the Synthetic K-MIMIC (SYN-ICU) Korean ICU dataset into the MEDS format. Built on MEDS-Extract; the package registers a MESSY configuration file that maps the raw K-MIMIC tables to MEDS events, plus a pre-stage that stages the release's Excel workbooks as parquet.
+keywords:
+  - "MEDS"
+  - "MEDS-Extract"
+  - "ETL"
+  - "EHR"
+  - "K-MIMIC"
+  - "SYN-ICU"
+  - "ICU"
+  - "synthetic data"
 license: MIT
+references:
+  - type: data
+    title: "Synthetic K-MIMIC Dataset (SYN-ICU)"
+    authors:
+      - name: "Seoul National University Hospital"
+    publisher:
+      name: "Korea Health Data Platform (KHDP)"
+    version: "2.0.0"
+    year: 2025
+    doi: 10.23421/2025.0723

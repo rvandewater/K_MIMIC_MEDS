@@ -1,0 +1,30 @@
+{
+  "title": "K-MIMIC-MEDS: a MEDS-Extract ETL for Synthetic K-MIMIC (SYN-ICU)",
+  "upload_type": "software",
+  "description": "<p>An ETL to extract the Synthetic K-MIMIC (SYN-ICU) Korean ICU dataset into the MEDS format. Built on MEDS-Extract; the package registers a MESSY configuration file that maps the raw K-MIMIC tables to MEDS events, plus a pre-stage that stages the release's Excel workbooks as parquet.</p>",
+  "creators": [
+    {
+      "name": "van de Water, Robin",
+      "orcid": "0000-0002-2895-4872"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "MEDS",
+    "MEDS-Extract",
+    "ETL",
+    "EHR",
+    "K-MIMIC",
+    "SYN-ICU",
+    "ICU",
+    "synthetic data"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.23421/2025.0723",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    }
+  ]
+}
