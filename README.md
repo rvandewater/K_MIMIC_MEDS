@@ -272,4 +272,39 @@ git push origin 0.1.0
 ```
 
 The tag push builds the sdist and wheel, uploads them to PyPI, and creates a GitHub release with
-Sigstore signatures. Pushes without a tag only build.
+Sigstore signatures. Pushes without a tag only build. Zenodo archives each GitHub release, with the metadata in
+[`.zenodo.json`](.zenodo.json); see [Citation](#citation).
+
+## Citation
+
+If you use this ETL, cite this software and the dataset you built with it.
+
+**This ETL.** Every GitHub release of this repository is archived on [Zenodo](https://zenodo.org/); the DOI that
+covers all versions will be added here after the first archived release. GitHub's *Cite this repository* button
+reads [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@software{vandewater2026kmimicmeds,
+  author = {van de Water, Robin},
+  title = {{K-MIMIC-MEDS}: a {MEDS-Extract} {ETL} for {Synthetic} {K-MIMIC} ({SYN-ICU})},
+  year = {2026},
+  url = {https://github.com/rvandewater/K_MIMIC_MEDS}
+}
+```
+
+**Synthetic K-MIMIC (SYN-ICU).** The [KHDP page](https://khdp.net/database/data-search-detail/SYN-ICU) gives a DOI
+but no citation text and no paper, so this citation is built from its metadata. Cite the version you built from.
+
+- Seoul National University Hospital. (2025). Synthetic K-MIMIC Dataset (SYN-ICU) (version 2.0.0) [Data set]. Korea Health Data Platform (KHDP). <https://doi.org/10.23421/2025.0723>
+
+```bibtex
+@misc{snuh2025synicu,
+  author = {{Seoul National University Hospital}},
+  title = {Synthetic {K-MIMIC} Dataset ({SYN-ICU})},
+  howpublished = {Korea Health Data Platform (KHDP)},
+  note = {Version 2.0.0},
+  year = {2025},
+  doi = {10.23421/2025.0723},
+  url = {https://doi.org/10.23421/2025.0723}
+}
+```
