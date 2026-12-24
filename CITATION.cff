@@ -9,6 +9,7 @@ authors:
     given-names: "Robin"
     orcid: "https://orcid.org/0000-0002-2895-4872"
     email: "r.p.vandewater@gmail.com"
+doi: 10.5281/zenodo.25602523
 repository-code: "https://github.com/rvandewater/K_MIMIC_MEDS"
 url: "https://github.com/rvandewater/K_MIMIC_MEDS"
 abstract: >-

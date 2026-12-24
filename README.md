@@ -4,6 +4,7 @@
 [![code-quality](https://github.com/rvandewater/K_MIMIC_MEDS/actions/workflows/code-quality-main.yaml/badge.svg)](https://github.com/rvandewater/K_MIMIC_MEDS/actions/workflows/code-quality-main.yaml)
 ![python](https://img.shields.io/badge/-Python_3.11--3.13-blue?logo=python&logoColor=white)
 [![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/rvandewater/K_MIMIC_MEDS#license)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25602523.svg)](https://doi.org/10.5281/zenodo.25602523)
 
 An ETL that converts the **Synthetic K-MIMIC (SYN-ICU)** Korean ICU dataset, published by the
 [Korea Health Data Platform (KHDP)](https://khdp.net/database/data-search-detail/SYN-ICU), into the
@@ -279,16 +280,18 @@ Sigstore signatures. Pushes without a tag only build. Zenodo archives each GitHu
 
 If you use this ETL, cite this software and the dataset you built with it.
 
-**This ETL.** Every GitHub release of this repository is archived on [Zenodo](https://zenodo.org/); the DOI that
-covers all versions will be added here after the first archived release. GitHub's *Cite this repository* button
-reads [`CITATION.cff`](CITATION.cff).
+**This ETL.** Every GitHub release of this repository is archived on [Zenodo](https://zenodo.org/); the DOI
+[10.5281/zenodo.25602523](https://doi.org/10.5281/zenodo.25602523) covers all versions and always resolves to the
+latest one. GitHub's *Cite this repository* button reads [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
 @software{vandewater2026kmimicmeds,
   author = {van de Water, Robin},
   title = {{K-MIMIC-MEDS}: a {MEDS-Extract} {ETL} for {Synthetic} {K-MIMIC} ({SYN-ICU})},
   year = {2026},
-  url = {https://github.com/rvandewater/K_MIMIC_MEDS}
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25602523},
+  url = {https://doi.org/10.5281/zenodo.25602523}
 }
 ```
 
